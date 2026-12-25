@@ -136,6 +136,27 @@ cargo tauri android dev     # 或 cargo tauri ios dev
 
 > 本地代理监听 `127.0.0.1`，手机上的其他 App 只要把代理设置为 `127.0.0.1:<端口>` 即可使用。
 
+## 发布（CI 流水线）
+
+推送 `v*` tag 即触发 GitHub Actions 自动构建并上传安装包到该 tag 的 Release：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+产物一览：
+
+| 平台 | 产物 | 说明 |
+|---|---|---|
+| macOS | DMG（通用二进制，Apple Silicon + Intel） | `macos-latest` 构建 |
+| Windows | MSI + NSIS 安装包（x64） | `windows-latest` 构建 |
+| Linux | DEB + AppImage（x64） | `ubuntu-22.04` 构建 |
+| Android | Universal APK（四 ABI 合一） | **debug 签名**，可直接安装 |
+| iOS | 未签名 IPA | 需自行签名后才可安装 |
+
+> iOS 签名：本地有 Apple 开发者账号时可执行 `cargo tauri ios build`（去掉 `--no-sign`）生成可安装包。
+
 ## 开发与测试
 
 ```bash

@@ -1,6 +1,8 @@
 target/
 node_modules/
 dist/
-app/src-tauri/gen/
+app/src-tauri/gen/*
+!app/src-tauri/gen/android/
+!app/src-tauri/gen/apple/
 *.log
 .DS_Store
