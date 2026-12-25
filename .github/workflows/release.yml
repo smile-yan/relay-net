@@ -110,7 +110,7 @@ jobs:
 
       - name: Build Android APK (universal)
         working-directory: app
-        run: cargo tauri android build --ci --apk
+        run: tauri android build --ci --apk
 
       - name: Upload APK to release
         env:
@@ -135,7 +135,7 @@ jobs:
 
       - name: Build unsigned iOS IPA
         working-directory: app
-        run: cargo tauri ios build --ci --no-sign
+        run: tauri ios build --ci --no-sign
 
       - name: Upload IPA to release
         env:
