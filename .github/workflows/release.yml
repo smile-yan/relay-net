@@ -106,7 +106,10 @@ jobs:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
 
       - name: Install tauri-cli
-        run: npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
+        run: |
+          npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
+          # gradle/xcode 构建脚本通过 `cargo tauri` 子命令调用 CLI，这里做个链接
+          ln -sf "$(which tauri)" "$HOME/.cargo/bin/cargo-tauri"
 
       - name: Build Android APK (universal)
         working-directory: app
@@ -131,7 +134,10 @@ jobs:
           targets: aarch64-apple-ios
 
       - name: Install tauri-cli
-        run: npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
+        run: |
+          npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
+          # gradle/xcode 构建脚本通过 `cargo tauri` 子命令调用 CLI，这里做个链接
+          ln -sf "$(which tauri)" "$HOME/.cargo/bin/cargo-tauri"
 
       - name: Build unsigned iOS IPA
         working-directory: app
