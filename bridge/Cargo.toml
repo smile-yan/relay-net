@@ -1,0 +1,29 @@
+[package]
+name = "relay-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "Relay bridge server (搭桥者)：注册/发现 + WebSocket 数据中继"
+
+[lib]
+name = "relay_bridge"
+path = "src/lib.rs"
+
+[[bin]]
+name = "relay-bridge"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+futures-util = { workspace = true }
+dashmap = "6"
+clap = { version = "4", features = ["derive", "env"] }
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }

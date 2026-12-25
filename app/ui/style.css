@@ -1,0 +1,144 @@
+:root {
+  --bg: #0f141b;
+  --card: #171e28;
+  --border: #26303d;
+  --text: #dbe4ee;
+  --muted: #8494a7;
+  --accent: #3b9eff;
+  --ok: #35c26e;
+  --err: #e5534b;
+  --warn: #d9a13b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+h1 { font-size: 18px; margin: 0; }
+h1 .sub { color: var(--muted); font-weight: normal; font-size: 13px; margin-left: 6px; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+
+.bridge { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.bridge label { color: var(--muted); font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
+
+input, textarea {
+  background: #0d131a;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 13px;
+  font-family: inherit;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+.bridge input { width: 230px; }
+
+button {
+  background: #222c3a;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #08111d; font-weight: 600; }
+
+nav { display: flex; gap: 4px; padding: 10px 20px 0; }
+.tab { border-radius: 6px 6px 0 0; border-bottom: none; }
+.tab.active { background: var(--card); border-color: var(--border); color: var(--accent); }
+
+main { padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+.hidden { display: none !important; }
+.hint { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0 0 12px; }
+.row { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+label input { max-width: 280px; }
+
+.status { color: var(--muted); font-size: 12px; }
+.status.ok { color: var(--ok); }
+.status.err { color: var(--err); }
+
+.panel {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #121924;
+}
+.panel code { color: var(--accent); }
+
+.list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: #121924;
+}
+.list .meta { color: var(--muted); font-size: 12px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; margin-right: 6px; }
+.badge.on { background: rgba(53, 194, 110, 0.15); color: var(--ok); }
+.badge.off { background: rgba(133, 148, 167, 0.15); color: var(--muted); }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+  .bridge input { width: 160px; }
+}
+
+.logcard { flex: 1; display: flex; flex-direction: column; min-height: 160px; }
+.log {
+  flex: 1;
+  overflow-y: auto;
+  background: #0d131a;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  max-height: 240px;
+}
+.log .t { color: var(--muted); margin-right: 8px; }
+.log .ok { color: var(--ok); }
+.log .err { color: var(--err); }
+.log .warn { color: var(--warn); }
+.log .info { color: var(--text); }

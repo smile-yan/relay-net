@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RelayNet 网络中转</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>RelayNet <span class="sub">网络中转</span></h1>
+    <div class="bridge">
+      <label>搭桥服务器 <input id="bridgeUrl" placeholder="http://1.2.3.4:9700" spellcheck="false" /></label>
+      <label>令牌 <input id="token" type="password" placeholder="与 bridge --token 一致" spellcheck="false" /></label>
+      <button id="btnSaveBridge">保存</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab active" data-tab="server">作为服务端</button>
+    <button class="tab" data-tab="client">作为客户端</button>
+    <button class="tab" data-tab="rules">代理规则</button>
+  </nav>
+
+  <main>
+    <section id="view-server" class="view">
+      <div class="card">
+        <h2>对外提供服务</h2>
+        <p class="hint">本设备的网络将对已连接的客户端开放（受代理规则约束）。客户端经搭桥服务器中转接入，无需本机有公网地址。</p>
+        <label>服务名称 <input id="serverName" /></label>
+        <div class="row">
+          <button id="btnServerStart" class="primary">启动服务</button>
+          <button id="btnServerStop" disabled>停止</button>
+        </div>
+        <div id="serverStatus" class="status">未启动</div>
+      </div>
+    </section>
+
+    <section id="view-client" class="view hidden">
+      <div class="card">
+        <h2>使用远端网络</h2>
+        <p class="hint">连接一个已注册的服务端，本机将开启本地代理（SOCKS5 与 HTTP CONNECT 共用一个端口）。把浏览器或应用的代理指向它即可。</p>
+        <label>客户端名称 <input id="clientName" /></label>
+        <label>本地代理端口 <input id="proxyPortCfg" type="number" min="0" max="65535" /></label>
+        <div class="row">
+          <button id="btnRefresh">刷新服务列表</button>
+          <span id="clientStatus" class="status"></span>
+        </div>
+        <ul id="serverList" class="list"></ul>
+        <div id="clientPanel" class="panel hidden">
+          <div>已连接服务端：<b id="connectedServer"></b></div>
+          <div>本地代理：<code id="proxyPortShown"></code></div>
+          <button id="btnDisconnect">断开连接</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-rules" class="view hidden">
+      <div class="card">
+        <h2>代理规则（服务端与客户端都生效）</h2>
+        <p class="hint">
+          每行一条，留空表示不限制。判定顺序：<b>先禁止、后允许</b>；允许列表非空时目标必须在列表内。
+          域名示例：<code>example.com</code>（含子域名）、<code>*.corp.local</code>；网段示例：<code>10.0.0.0/8</code>、<code>192.168.1.0/24</code>。
+          客户端在发起请求时校验一次，服务端解析出目标 IP 后还会再校验一次网段。规则在下次启动服务/连接时生效。
+        </p>
+        <div class="grid">
+          <label>允许的网段（CIDR）<textarea id="allowNetworks" rows="4" spellcheck="false"></textarea></label>
+          <label>禁止的网段（CIDR）<textarea id="denyNetworks" rows="4" spellcheck="false"></textarea></label>
+          <label>允许的域名<textarea id="allowDomains" rows="4" spellcheck="false"></textarea></label>
+          <label>禁止的域名<textarea id="denyDomains" rows="4" spellcheck="false"></textarea></label>
+        </div>
+        <button id="btnSaveRules" class="primary">保存规则</button>
+      </div>
+    </section>
+
+    <section class="card logcard">
+      <h2>日志</h2>
+      <div id="log" class="log"></div>
+    </section>
+  </main>
+</body>
+</html>
