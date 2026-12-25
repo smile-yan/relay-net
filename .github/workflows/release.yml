@@ -106,11 +106,11 @@ jobs:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
 
       - name: Install tauri-cli
-        run: cargo install tauri-cli --version "${{ env.TAURI_CLI_VERSION }}" --locked
+        run: npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
 
       - name: Build Android APK (universal)
         working-directory: app
-        run: cargo tauri android build --ci --apk --release
+        run: cargo tauri android build --ci --apk
 
       - name: Upload APK to release
         env:
@@ -131,7 +131,7 @@ jobs:
           targets: aarch64-apple-ios
 
       - name: Install tauri-cli
-        run: cargo install tauri-cli --version "${{ env.TAURI_CLI_VERSION }}" --locked
+        run: npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
 
       - name: Build unsigned iOS IPA
         working-directory: app
