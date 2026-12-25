@@ -87,11 +87,19 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK
-        run: sdkmanager --install "ndk;26.1.10909125" "cmake;3.22.1"
+      - name: Ensure Android NDK
+        run: |
+          SDK="$ANDROID_HOME"
+          export PATH="$SDK/cmdline-tools/latest/bin:$PATH"
+          NDK_VER=$(ls "$SDK/ndk" 2>/dev/null | sort -V | tail -1)
+          if [ -z "$NDK_VER" ]; then
+            yes | sdkmanager --licenses >/dev/null || true
+            sdkmanager --install "ndk;26.1.10909125" "cmake;3.22.1"
+            NDK_VER=26.1.10909125
+          fi
+          echo "Using NDK: $NDK_VER"
+          echo "NDK_HOME=$SDK/ndk/$NDK_VER" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/$NDK_VER" >> "$GITHUB_ENV"
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -102,10 +110,6 @@ jobs:
 
       - name: Build Android APK (universal)
         working-directory: app
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
-          NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/26.1.10909125
-          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/26.1.10909125
         run: cargo tauri android build --ci --apk --release
 
       - name: Upload APK to release
