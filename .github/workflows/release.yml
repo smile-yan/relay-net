@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# 同一 tag 重新推送时，取消仍在运行的旧流水线，避免并发上传同一 Release 的资产
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
   TAURI_CLI_VERSION: "^2"
@@ -109,14 +114,21 @@ jobs:
         run: |
           npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
           # gradle/xcode 构建脚本以 `cargo tauri ...` 调用 CLI（cargo 会把子命令名作为第一个参数传入），
-          # 这里生成一个剥离子命令名的 cargo-tauri 包装脚本
-          TAURI_BIN="$(readlink -f "$(which tauri)")"
-          cat > "$HOME/.cargo/bin/cargo-tauri" <<EOF
+          # 这里生成一个剥离子命令名的 cargo-tauri 包装脚本。
+          # macOS runner 的 Rust 由 Homebrew 安装，$CARGO_HOME/bin 不一定存在，需先创建并加入 PATH；
+          # 包装脚本用绝对路径的 node 运行 tauri.js，不依赖 xcodebuild 脚本阶段的 PATH
+          CARGO_BIN="${CARGO_HOME:-$HOME/.cargo}/bin"
+          NODE_BIN="$(command -v node)"
+          TAURI_JS="$(npm root -g)/@tauri-apps/cli/tauri.js"
+          mkdir -p "$CARGO_BIN"
+          cat > "$CARGO_BIN/cargo-tauri" <<EOF
           #!/bin/sh
           if [ "\$1" = "tauri" ]; then shift; fi
-          exec "$TAURI_BIN" "\$@"
+          exec "$NODE_BIN" "$TAURI_JS" "\$@"
           EOF
-          chmod +x "$HOME/.cargo/bin/cargo-tauri"
+          chmod +x "$CARGO_BIN/cargo-tauri"
+          echo "$CARGO_BIN" >> "$GITHUB_PATH"
+          PATH="$CARGO_BIN:$PATH" cargo tauri --version
 
       - name: Build Android APK (universal)
         working-directory: app
@@ -144,14 +156,21 @@ jobs:
         run: |
           npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
           # gradle/xcode 构建脚本以 `cargo tauri ...` 调用 CLI（cargo 会把子命令名作为第一个参数传入），
-          # 这里生成一个剥离子命令名的 cargo-tauri 包装脚本
-          TAURI_BIN="$(which tauri)"
-          cat > "$HOME/.cargo/bin/cargo-tauri" <<EOF
+          # 这里生成一个剥离子命令名的 cargo-tauri 包装脚本。
+          # macOS runner 的 Rust 由 Homebrew 安装，$CARGO_HOME/bin 不一定存在，需先创建并加入 PATH；
+          # 包装脚本用绝对路径的 node 运行 tauri.js，不依赖 xcodebuild 脚本阶段的 PATH
+          CARGO_BIN="${CARGO_HOME:-$HOME/.cargo}/bin"
+          NODE_BIN="$(command -v node)"
+          TAURI_JS="$(npm root -g)/@tauri-apps/cli/tauri.js"
+          mkdir -p "$CARGO_BIN"
+          cat > "$CARGO_BIN/cargo-tauri" <<EOF
           #!/bin/sh
           if [ "\$1" = "tauri" ]; then shift; fi
-          exec "$TAURI_BIN" "\$@"
+          exec "$NODE_BIN" "$TAURI_JS" "\$@"
           EOF
-          chmod +x "$HOME/.cargo/bin/cargo-tauri"
+          chmod +x "$CARGO_BIN/cargo-tauri"
+          echo "$CARGO_BIN" >> "$GITHUB_PATH"
+          PATH="$CARGO_BIN:$PATH" cargo tauri --version
 
       - name: Build unsigned iOS IPA
         working-directory: app
