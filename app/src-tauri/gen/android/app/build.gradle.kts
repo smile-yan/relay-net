@@ -37,6 +37,8 @@ android {
             }
         }
         getByName("release") {
+            // 未配置发布密钥库时，用 debug 密钥签名，保证 APK 可直接安装
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             proguardFiles(
                 *fileTree(".") { include("**/*.pro") }

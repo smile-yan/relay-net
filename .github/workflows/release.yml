@@ -145,7 +145,7 @@ jobs:
           npm install -g @tauri-apps/cli@"${{ env.TAURI_CLI_VERSION }}"
           # gradle/xcode 构建脚本以 `cargo tauri ...` 调用 CLI（cargo 会把子命令名作为第一个参数传入），
           # 这里生成一个剥离子命令名的 cargo-tauri 包装脚本
-          TAURI_BIN="$(readlink -f "$(which tauri)")"
+          TAURI_BIN="$(which tauri)"
           cat > "$HOME/.cargo/bin/cargo-tauri" <<EOF
           #!/bin/sh
           if [ "\$1" = "tauri" ]; then shift; fi
